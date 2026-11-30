@@ -1,3 +1,4 @@
+import Image from "next/image"
 import styles from "@/styles/Hobbies.module.scss"
 import classNames from "classnames/bind"
 import { Hobby } from "@/data/hobbies"
@@ -11,14 +12,15 @@ interface Props {
 
 export default function HobbyCard({ hobby }: Props) {
   const { t } = useI18n()
+  const title = t(hobby.titleKey)
 
   return (
     <div className={cx("card")}>
-      <h2>{hobby.title}</h2>
+      <h2>{title}</h2>
       <p>{t(hobby.description)}</p>
         {hobby.image && (
             <div className={cx("imageWrapper")}>
-                <img src={hobby.image} alt={hobby.title} />
+                <Image src={hobby.image} alt={title} width={800} height={500} loading="lazy" />
             </div>
         )}
         {hobby.video && (
@@ -37,6 +39,8 @@ export default function HobbyCard({ hobby }: Props) {
           width="100%"
           height="200"
           style={{ borderRadius: "12px" }}
+          title={title}
+          loading="lazy"
           allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
         />
       )}

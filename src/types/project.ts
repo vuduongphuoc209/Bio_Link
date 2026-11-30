@@ -1,8 +1,8 @@
 export interface ProjectItem {
   id: string;
   title: string;
-  description: string;
+  descriptionKey: string;
   tools: string[];
-  image: string;
-  link: string;
+  link?: string;
+  source?: string;
 }

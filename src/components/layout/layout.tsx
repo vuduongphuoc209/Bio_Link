@@ -1,9 +1,7 @@
 import { ReactNode } from "react";
 import Header from "@/components/header/header";
+import Footer from "@/components/footer/footer";
 import styles from "@/components/layout/layout.module.scss";
-import classNames from "classnames/bind";
-
-const cx = classNames.bind(styles);
 
 interface Props {
   children: ReactNode;
@@ -11,9 +9,10 @@ interface Props {
 
 export default function Layout({ children }: Props) {
   return (
-    <>
+    <div className={styles.siteLayout}>
       <Header />
-      <main className={cx('main')}>{children}</main>
-    </>
+      <main className={styles.main}>{children}</main>
+      <Footer />
+    </div>
   );
 }

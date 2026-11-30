@@ -1,40 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# Bio Link
 
-## Getting Started
+Personal portfolio built with Next.js 16, React, TypeScript, and SCSS Modules. The application uses the Pages Router.
 
-First, run the development server:
+## Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The development server runs at [http://localhost:4000](http://localhost:4000).
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+Run the production build and lint checks with:
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+```bash
+npm run build
+npm run lint
+```
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
+## Profile content
 
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Profile details and skill groups live in `src/data/profile.ts`; project links and technology stacks live in `src/data/projects.ts`. Update these files when verified information changes. English and Vietnamese interface copy is in `src/contexts/i18n.tsx`.
 
-## Learn More
+The contact form validates its fields and opens a prefilled email in the visitor's email application. It does not send or store messages on a server.
 
-To learn more about Next.js, take a look at the following resources:
+## Admin and persistence
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
+There is currently no database, authentication provider, or protected admin API in this repository. An admin dashboard is therefore not exposed: a client-only editor would not securely persist changes or protect profile data.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+For a self-hosted, no-paid-service admin implementation, use PostgreSQL with Prisma migrations and a server-verified Auth.js session. Store admin credentials in the database with Argon2id password hashes, provision the first administrator through a private one-time CLI command, and authorize every CRUD API on the server. Keep database credentials and auth secrets in deployment environment variables; never send them to the browser. Add rate limiting and audit logging before exposing the login publicly.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+The database host and admin-account provisioning method need to be chosen before implementing the protected dashboard and CRUD APIs.

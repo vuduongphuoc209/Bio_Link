@@ -9,36 +9,34 @@ export default function App({ Component, pageProps }: AppProps) {
   return (
     <>
       <Head>
-        {/* Primary Meta */}
-        <title>KIKI | Frontend Developer</title>
+        <title>Vu Duong Phuoc | Full-Stack Developer</title>
         <meta
           name="description"
-          content="KIKI - Frontend Developer specializing in ReactJS, Next.js, and modern UI/UX design."
+          content="Vu Duong Phuoc — Full-Stack Developer building responsive web applications with modern technologies."
         />
-        <meta name="keywords" content="KIKI, Frontend Developer, ReactJS, Next.js, Portfolio" />
-        <meta name="author" content="KIKI" />
+        <meta name="author" content="Vu Duong Phuoc" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#fafafa" />
+        <link rel="canonical" href="https://myselfbio.vercel.app/" />
 
-        {/* Open Graph (Facebook, LinkedIn) */}
-        <meta property="og:title" content="KIKI | Frontend Developer" />
+        <meta property="og:title" content="Vu Duong Phuoc | Full-Stack Developer" />
         <meta
           property="og:description"
-          content="Portfolio of KIKI - React & Next.js Developer."
+          content="Personal profile and selected web projects by Vu Duong Phuoc."
         />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://your-domain.vercel.app" />
-        <meta property="og:image" content="/images/preview.png" />
+        <meta property="og:url" content="https://myselfbio.vercel.app/" />
+        <meta property="og:image" content="https://myselfbio.vercel.app/avatar.png" />
+        <meta property="og:image:alt" content="Vu Duong Phuoc profile photo" />
 
-        {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="KIKI | Frontend Developer" />
+        <meta name="twitter:title" content="Vu Duong Phuoc | Full-Stack Developer" />
         <meta
           name="twitter:description"
-          content="Portfolio of KIKI - React & Next.js Developer."
+          content="Personal profile and selected web projects by Vu Duong Phuoc."
         />
-        <meta name="twitter:image" content="/images/preview.png" />
+        <meta name="twitter:image" content="https://myselfbio.vercel.app/avatar.png" />
 
-        {/* Favicon */}
         <link rel="icon" href="/favicon.ico" />
       </Head>
 

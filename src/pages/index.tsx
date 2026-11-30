@@ -1,182 +1,221 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import Image from "next/image";
 import classNames from "classnames/bind";
 import styles from "@/styles/Home.module.scss";
 import { useI18n } from "@/contexts/i18n";
+import { profile, skillGroups } from "@/data/profile";
+import { projects } from "@/data/projects";
+import ProjectCard from "@/components/projectCard/projectCard";
+import ContactForm from "@/components/contactForm/contactForm";
 
 const cx = classNames.bind(styles);
 
-interface Profile {
-  name: string;
-  age: number;
-  descripton: string;
-  email: string;
-  phone: string;
-  avatar: string;
-}
-
 export default function Home() {
-  const [isEditing, setIsEditing] = useState(false);
-  const [typedName, setTypedName] = useState("");
-  const { t, language } = useI18n();
+  const { t } = useI18n();
+  const [utilityStatus, setUtilityStatus] = useState("");
+  const [qrImage, setQrImage] = useState("");
+  const [qrError, setQrError] = useState("");
 
-  const [autoDescription, setAutoDescription] = useState(() =>
-    t("home_profile_description")
-  );
+  const copyText = async (value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setUtilityStatus(t("home_copied"));
+    } catch {
+      setUtilityStatus(t("home_copy_error"));
+    }
+  };
 
-  const [profile, setProfile] = useState<Profile>({
-    name: "Vu Duong Phuoc",
-    descripton: t("home_profile_description"),
-    age: 21,
-    email: "phuocvu@gmail.com",
-    phone: "0987654321",
-    avatar: "/avatar.png",
-  });
+  const copyProfileUrl = () => {
+    const url = `${window.location.origin}${window.location.pathname}`;
+    void copyText(url);
+  };
 
-  useEffect(() => {
-    const nextAuto = t("home_profile_description");
-    setAutoDescription(nextAuto);
+  const shareProfile = async () => {
+    const url = `${window.location.origin}${window.location.pathname}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: profile.name, url });
+        setUtilityStatus(t("home_shared"));
+      } else {
+        await copyText(url);
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setUtilityStatus(t("home_share_error"));
+    }
+  };
 
-    if (isEditing) return;
-    setProfile((prev) => {
-      if (prev.descripton !== autoDescription) return prev;
-      return { ...prev, descripton: nextAuto };
-    });
-  }, [language, t, isEditing, autoDescription]);
-
-  // Typing Effect
-  useEffect(() => {
-    let index = 0;
-    setTypedName("");
-
-    const interval = setInterval(() => {
-      setTypedName(profile.name.slice(0, index + 1));
-      index++;
-      if (index === profile.name.length) clearInterval(interval);
-    }, 80);
-
-    return () => clearInterval(interval);
-  }, [profile.name]);
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target;
-
-    setProfile((prev) => ({
-      ...prev,
-      [name]: name === "age" ? Number(value) : value,
-    }));
+  const generateQr = async () => {
+    setQrError("");
+    try {
+      const { default: QRCode } = await import("qrcode");
+      const url = `${window.location.origin}${window.location.pathname}`;
+      setQrImage(await QRCode.toDataURL(url, {
+        width: 240,
+        margin: 1,
+        color: { dark: "#171717", light: "#ffffff" },
+      }));
+    } catch {
+      setQrError(t("home_qr_error"));
+    }
   };
 
   return (
-    <div className={cx("home")}>
-      <div className={cx("container")}>
-        {/* LEFT */}
-        <div className={cx("left")}>
-          <img src={profile.avatar} className={cx("avatar")} />
-        </div>
+    <div className={cx("page")}>
+      <section id="home" className={cx("hero", "section")}>
+        <div className={cx("container", "heroGrid")}>
+          <div className={cx("heroCopy")}>
+            <p className={cx("eyebrow")}><span />{t("home_eyebrow")}</p>
+            <h1>{profile.name}</h1>
+            <p className={cx("role")}>{t("home_role")}</p>
+            <p className={cx("intro")}>{t("home_intro")}</p>
+            <div className={cx("heroLinks")}>
+              <a className={cx("button", "primaryButton")} href="#projects">{t("home_view_projects")}</a>
+              <a className={cx("button", "secondaryButton")} href="#contact">{t("home_contact_me")}</a>
+            </div>
+            <div className={cx("utilities")}>
+              <button type="button" onClick={() => void copyText(profile.email)}>{t("home_copy_email")}</button>
+              <button type="button" onClick={copyProfileUrl}>{t("home_copy_url")}</button>
+              <button type="button" onClick={() => void shareProfile()}>{t("home_share")}</button>
+              <button type="button" onClick={() => void generateQr()}>{t("home_show_qr")}</button>
+            </div>
+            <p className={cx("utilityStatus")} role="status" aria-live="polite">{utilityStatus}</p>
+          </div>
 
-        {/* RIGHT */}
-        <div className={cx("right")}>
-          <div className={cx("content")}>
-
-            {isEditing ? (
-              <div className={cx("editForm")}>
-
-                <div className={cx("formGroup")}>
-                  <label>{t("home_full_name")}</label>
-                  <input
-                    name="name"
-                    value={profile.name}
-                    onChange={handleChange}
-                  />
-                </div>
-
-                <div className={cx("formGroup")}>
-                  <label>{t("home_description")}</label>
-                  <textarea
-                    name="descripton"
-                    value={profile.descripton}
-                    onChange={handleChange}
-                  />
-                </div>
-
-                <div className={cx("formRow")}>
-                  <div className={cx("formGroup")}>
-                    <label>{t("home_age")}</label>
-                    <input
-                      name="age"
-                      type="number"
-                      value={profile.age}
-                      onChange={handleChange}
-                    />
-                  </div>
-
-                  <div className={cx("formGroup")}>
-                    <label>{t("home_email")}</label>
-                    <input
-                      name="email"
-                      value={profile.email}
-                      onChange={handleChange}
-                    />
-                  </div>
-                </div>
-
-                <div className={cx("formGroup")}>
-                  <label>{t("home_phone")}</label>
-                  <input
-                    name="phone"
-                    value={profile.phone}
-                    onChange={handleChange}
-                  />
-                </div>
-
-                <div className={cx("buttonGroup")}>
-                  <button
-                    className={cx("saveBtn")}
-                    onClick={() => setIsEditing(false)}
-                  >
-                    {t("home_save")}
-                  </button>
-
-                  <button
-                    className={cx("cancelBtn")}
-                    onClick={() => setIsEditing(false)}
-                  >
-                    {t("home_cancel")}
-                  </button>
-                </div>
-
-              </div>
-            ) : (
-              <>
-                <h1 className={cx("name")}>
-                  {typedName}
-                  <span className={cx("cursor")}>|</span>
-                </h1>
-
-                <p className={cx("description")}>
-                  {profile.descripton}
-                </p>
-
-                <p className={cx("age")}>
-                  🎂 {profile.age} {t("home_years_old")}
-                </p>
-                <p className={cx("email")}>📧 {profile.email}</p>
-                <p className={cx("phone")}>📱 {profile.phone}</p>
-
-                <button
-                  className={cx("editBtn")}
-                  onClick={() => setIsEditing(true)}
-                >
-                  {t("home_edit_profile")}
-                </button>
-              </>
-            )}
-
+          <div className={cx("portraitWrap")}>
+            <div className={cx("portraitFrame")}>
+              <Image
+                src={profile.avatar}
+                alt={profile.name}
+                width={320}
+                height={320}
+                priority
+                className={cx("portrait")}
+              />
+            </div>
+            <span className={cx("portraitCaption")}>{t("home_profile_caption")}</span>
           </div>
         </div>
-      </div>
+      </section>
+
+      <section id="about" className={cx("section", "altSection")}>
+        <div className={cx("container")}>
+          <div className={cx("sectionHeading")}>
+            <p className={cx("eyebrow")}>01 / {t("nav_about")}</p>
+            <h2>{t("home_about_heading")}</h2>
+            <p>{t("home_about_subheading")}</p>
+          </div>
+          <div className={cx("aboutGrid")}>
+            <div className={cx("aboutCopy")}>
+              <p>{t("home_intro")}</p>
+              <p>{t("home_interests")}: React, Next.js, TypeScript, Node.js.</p>
+            </div>
+            <dl className={cx("educationCard")}>
+              <div>
+                <dt>{t("home_university")}</dt>
+                <dd>{t(profile.universityKey)}</dd>
+              </div>
+              <div>
+                <dt>{t("home_major")}</dt>
+                <dd>{t(profile.majorKey)}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section id="skills" className={cx("section")}>
+        <div className={cx("container")}>
+          <div className={cx("sectionHeading")}>
+            <p className={cx("eyebrow")}>02 / {t("nav_skills")}</p>
+            <h2>{t("home_skills_heading")}</h2>
+            <p>{t("home_skills_subheading")}</p>
+          </div>
+          <div className={cx("skillGrid")}>
+            {skillGroups.map((group) => (
+              <article className={cx("skillCard")} key={group.labelKey}>
+                <h3>{t(group.labelKey)}</h3>
+                <ul>
+                  {group.skills.map((skill) => <li key={skill}>{skill}</li>)}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="projects" className={cx("section", "altSection")}>
+        <div className={cx("container")}>
+          <div className={cx("sectionHeading")}>
+            <p className={cx("eyebrow")}>03 / {t("nav_project")}</p>
+            <h2>{t("home_projects_heading")}</h2>
+            <p>{t("home_projects_subheading")}</p>
+          </div>
+          <div className={cx("projectGrid")}>
+            {projects.map((project) => <ProjectCard key={project.id} project={project} />)}
+          </div>
+        </div>
+      </section>
+
+      <section id="experience" className={cx("section")}>
+        <div className={cx("container")}>
+          <div className={cx("sectionHeading")}>
+            <p className={cx("eyebrow")}>04 / {t("nav_experience")}</p>
+            <h2>{t("home_experience_heading")}</h2>
+            <p>{t("home_experience_subheading")}</p>
+          </div>
+          <div className={cx("timeline")}>
+            <article className={cx("timelineItem")}>
+              <span className={cx("timelineDot")} aria-hidden="true" />
+              <div>
+                <h3>{t("home_education")}</h3>
+                <p>{t(profile.majorKey)} · {t(profile.universityKey)}</p>
+              </div>
+            </article>
+            <p className={cx("timelineNote")}>{t("home_no_experience")}</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" className={cx("section", "altSection")}>
+        <div className={cx("container")}>
+          <div className={cx("sectionHeading")}>
+            <p className={cx("eyebrow")}>05 / {t("nav_contact")}</p>
+            <h2>{t("home_contact_heading")}</h2>
+            <p>{t("home_contact_subheading")}</p>
+          </div>
+          <div className={cx("contactGrid")}>
+            <div className={cx("contactDetails")}>
+              <div>
+                <h3>{t("home_email_label")}</h3>
+                <a href={`mailto:${profile.email}`}>{profile.email}</a>
+              </div>
+              <div>
+                <h3>{t("home_phone_label")}</h3>
+                <a href={`tel:${profile.phone}`}>{profile.phone}</a>
+              </div>
+            </div>
+            <ContactForm />
+          </div>
+        </div>
+      </section>
+
+      {qrError && <p className={cx("qrError")} role="alert">{qrError}</p>}
+      {qrImage && (
+        <div className={cx("qrOverlay")} onClick={() => setQrImage("")}>
+          <div
+            className={cx("qrDialog")}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="qr-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button type="button" className={cx("qrClose")} onClick={() => setQrImage("")} aria-label={t("home_close")}>×</button>
+            <h2 id="qr-title">{t("home_qr_title")}</h2>
+            <Image src={qrImage} alt={t("home_qr_title")} width={240} height={240} unoptimized />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

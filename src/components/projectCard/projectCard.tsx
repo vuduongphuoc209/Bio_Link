@@ -13,29 +13,35 @@ export default function ProjectCard({ project }: Props) {
   const { t } = useI18n();
 
   return (
-    <div className={cx("card")}>
-      <img src={project.image} alt={project.title} className={cx("image")} />
+    <article className={cx("card")}>
+      <div className={cx("preview")} aria-hidden="true">
+        <span className={cx("previewTop")} />
+        <span className={cx("previewLine", "wide")} />
+        <span className={cx("previewLine")} />
+        <span className={cx("previewPill")}>{project.tools[0]}</span>
+      </div>
 
       <div className={cx("content")}>
-        <h2>{project.title}</h2>
+        <h3>{project.title}</h3>
+        <p className={cx("description")}>{t(project.descriptionKey)}</p>
 
-        <p className={cx("description")}>{project.description}</p>
+        <ul className={cx("tools")} aria-label={t("home_tech_stack")}>
+          {project.tools.map((tool) => <li key={tool}>{tool}</li>)}
+        </ul>
 
-        <div className={cx("tools")}>
-          {project.tools.map((tool, index) => (
-            <span key={index}>{tool}</span>
-          ))}
+        <div className={cx("links")}>
+          {project.link && (
+            <a href={project.link} target="_blank" rel="noopener noreferrer">
+              {t("home_live_demo")} <span aria-hidden="true">↗</span>
+            </a>
+          )}
+          {project.source && (
+            <a href={project.source} target="_blank" rel="noopener noreferrer">
+              {t("home_source_code")} <span aria-hidden="true">↗</span>
+            </a>
+          )}
         </div>
-
-        <a
-          href={project.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cx("link")}
-        >
-          {t("project_view")}
-        </a>
       </div>
-    </div>
+    </article>
   );
 }
